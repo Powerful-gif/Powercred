@@ -58,7 +58,6 @@ export default function NuevoCredito() {
   const [itemsProductos, setItemsProductos] = useState([])
   const [buscandoProducto, setBuscandoProducto] = useState(false)
   const [errorProducto, setErrorProducto] = useState('')
-  const [avisoDux, setAvisoDux] = useState(false)
   const [refinancia, setRefinancia] = useState(null)
   const [avisoRefinanciar, setAvisoRefinanciar] = useState('')
   const [entregaInicial, setEntregaInicial] = useState('')
@@ -109,23 +108,6 @@ export default function NuevoCredito() {
 
   function quitarProducto(sku) {
     setItemsProductos(prev => prev.filter(it => it.sku !== sku))
-  }
-
-  async function facturarEnDux(cliente, productos) {
-    try {
-      const r = await fetch('/api/crear-comprobante-dux', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cliente: { nombre: cliente.nombre, apellido: cliente.apellido, dni: cliente.dni },
-          productos: productos.map(p => ({ sku: p.sku, cantidad: p.cantidad, precio: p.precio })),
-        }),
-      })
-      if (!r.ok) return { ok: false }
-      return { ok: true }
-    } catch {
-      return { ok: false }
-    }
   }
 
   useEffect(() => {
@@ -327,11 +309,6 @@ export default function NuevoCredito() {
       }
     }
 
-    if (itemsProductos.length > 0) {
-      const resultado = await facturarEnDux(clienteEncontrado, itemsProductos)
-      if (!resultado.ok) setAvisoDux(true)
-    }
-
     setCreditoGuardado({ ...credData, clientes: clienteEncontrado })
     setCuotasGuardadas(cuotasData || cuotas)
     setGuardando(false)
@@ -403,13 +380,6 @@ export default function NuevoCredito() {
       {refinancia && !avisoRefinanciar && (
         <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 text-sm text-purple-800">
           {refinancia.numero} quedó como <strong>Refinanciado</strong>: sus cuotas sin pagar pasaron a este crédito.
-        </div>
-      )}
-
-      {avisoDux && (
-        <div className="bg-orange-50 border border-orange-300 rounded-xl p-4 text-sm text-orange-800">
-          <strong>Atención:</strong> el crédito se guardó bien, pero no se pudo generar el comprobante
-          de venta en Dux automáticamente. Cargalo a mano en Dux con los productos de este crédito.
         </div>
       )}
 
