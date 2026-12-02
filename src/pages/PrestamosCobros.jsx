@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { calcularMora } from '../lib/calculos'
 import { formatMoneda, formatFecha, hoyArgentina } from '../lib/formatters'
@@ -65,7 +65,8 @@ export default function PrestamosCobros() {
                   const { mora } = calcularMora(saldo, c.fecha_vencimiento, Number(p.tasa_mora_diaria))
                   const vencida = c.fecha_vencimiento < hoy
                   return (
-                    <tr key={c.id} className={`border-b border-gray-100 ${vencida ? 'bg-red-50' : ''}`}>
+                    <Fragment key={c.id}>
+                    <tr className={`border-b border-gray-100 ${vencida ? 'bg-red-50' : ''}`}>
                       <td className={`py-2 px-2 ${vencida ? 'text-red-600 font-semibold' : ''}`}>{formatFecha(c.fecha_vencimiento)}</td>
                       <td className="py-2 px-2 font-medium">{p.pp_personas?.apellido}, {p.pp_personas?.nombre}</td>
                       <td className="py-2 px-2 font-mono text-xs">
@@ -80,6 +81,19 @@ export default function PrestamosCobros() {
                         </button>
                       </td>
                     </tr>
+                    {seleccion?.cuota.id === c.id && (
+                      <tr>
+                        <td colSpan={7} className="pb-3">
+                          <FormularioCobro
+                            prestamo={p}
+                            cuota={c}
+                            onCobrado={() => { setSeleccion(null); recargar() }}
+                            onCancelar={() => setSeleccion(null)}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   )
                 })}
               </tbody>
@@ -87,20 +101,6 @@ export default function PrestamosCobros() {
           </div>
         )}
 
-        {seleccion && (
-          <>
-            <div className="mt-4 text-sm text-gray-600">
-              {seleccion.prestamo.pp_personas?.apellido}, {seleccion.prestamo.pp_personas?.nombre} · {numeroPrestamo(seleccion.prestamo.numero)}
-            </div>
-            <FormularioCobro
-              key={seleccion.cuota.id}
-              prestamo={seleccion.prestamo}
-              cuota={seleccion.cuota}
-              onCobrado={() => { setSeleccion(null); recargar() }}
-              onCancelar={() => setSeleccion(null)}
-            />
-          </>
-        )}
       </div>
     </div>
   )

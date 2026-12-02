@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { calcularMora } from '../../lib/calculos'
@@ -170,7 +170,8 @@ export default function DetallePrestamo() {
                 const pagada = c.estado === 'pagada'
                 const { mora } = pagada ? { mora: 0 } : calcularMora(saldo, c.fecha_vencimiento, Number(prestamo.tasa_mora_diaria))
                 return (
-                  <tr key={c.id} className="border-b border-gray-100">
+                  <Fragment key={c.id}>
+                  <tr className="border-b border-gray-100">
                     <td className="py-2 px-2 font-medium">{c.numero_cuota}/{prestamo.cantidad_cuotas}</td>
                     <td className="py-2 px-2">{formatFecha(c.fecha_vencimiento)}</td>
                     <td className="py-2 px-2 text-right">{formatMoneda(c.importe_original)}</td>
@@ -184,21 +185,25 @@ export default function DetallePrestamo() {
                       )}
                     </td>
                   </tr>
+                  {cuotaACobrar?.id === c.id && (
+                    <tr>
+                      <td colSpan={6} className="pb-3">
+                        <FormularioCobro
+                          prestamo={prestamo}
+                          cuota={c}
+                          onCobrado={() => { setCuotaACobrar(null); cargar() }}
+                          onCancelar={() => setCuotaACobrar(null)}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 )
               })}
             </tbody>
           </table>
         </div>
 
-        {cuotaACobrar && (
-          <FormularioCobro
-            key={cuotaACobrar.id}
-            prestamo={prestamo}
-            cuota={cuotaACobrar}
-            onCobrado={() => { setCuotaACobrar(null); cargar() }}
-            onCancelar={() => setCuotaACobrar(null)}
-          />
-        )}
       </div>
 
       {pagos.length > 0 && (
